@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ব্রাউজার অ্যাপ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .gradient-default { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .gradient-ocean { background: linear-gradient(135deg, #06beb6 0%, #48b1bf 100%); }
+        .gradient-sunset { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .gradient-forest { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .gradient-night { background: linear-gradient(135deg, #4e54c8 0%, #8f94fb 100%); }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div id="app"></div>
+
+    <script>
+        let state = {
+            activeTab: 'home',
+            darkMode: false,
+            searchQuery: '',
+            showAddBookmark: false,
+            theme: 'default',
+            newBookmark: { name: '', url: '', color: 'bg-purple-500' },
+            bookmarks: [
+                { id: 1, name: 'Google', url: 'google.com', color: 'bg-blue-500', icon: '🔍' },
+                { id: 2, name: 'YouTube', url: 'youtube.com', color: 'bg-red-500', icon: '▶️' },
+                { id: 3, name: 'Facebook', url: 'facebook.com', color: 'bg-blue-600', icon: '👥' },
+                { id: 4, name: 'Twitter', url: 'twitter.com', color: 'bg-sky-400', icon: '🐦' },
+                { id: 5, name: 'Instagram', url: 'instagram.com', color: 'bg-pink-500', icon: '📷' },
+                { id: 6, name: 'WhatsApp', url: 'web.whatsapp.com', color: 'bg-green-500', icon: '💬' },
+                { id: 7, name: 'Gmail', url: 'gmail.com', color: 'bg-red-600', icon: '📧' },
+                { id: 8, name: 'Amazon', url: 'amazon.com', color: 'bg-orange-500', icon: '🛒' }
+            ],
+            history: [
+                { id: 1, url: 'google.com', title: 'Google Search', time: '২ মিনিট আগে' },
+                { id: 2, url: 'youtube.com', title: 'YouTube', time: '১৫ মিনিট আগে' },
+                { id: 3, url: 'facebook.com', title: 'Facebook', time: '১ ঘণ্টা আগে' }
+            ],
+            downloads: [
+                { id: 1, name: 'document.pdf', size: '২.৪ MB', status: 'সম্পন্ন' },
+                { id: 2, name: 'photo.jpg', size: '১.৮ MB', status: 'সম্পন্ন' }
+            ]
+        };
+
+        const themes = {
+            default: 'gradient-default',
+            ocean: 'gradient-ocean',
+            sunset: 'gradient-sunset',
+            forest: 'gradient-forest',
+            night: 'gradient-night'
+        };
+
+        const colorOptions = [
+            { color: 'bg-blue-500', icon: '💙' },
+            { color: 'bg-red-500', icon: '❤️' },
+            { color: 'bg-green-500', icon: '💚' },
+            { color: 'bg-yellow-500', icon: '💛' },
+            { color: 'bg-purple-500', icon: '💜' },
+            { color: 'bg-pink-500', icon: '💗' },
+            { color: 'bg-orange-500', icon: '🧡' },
+            { color: 'bg-teal-500', icon: '🩵' }
+        ];
+
+        function setActiveTab(tab) { state.activeTab = tab; render(); }
+        function toggleDarkMode() { state.darkMode = !state.darkMode; render(); }
+        function setTheme(theme) { state.theme = theme; render(); }
+        function showAddBookmark() { state.showAddBookmark = true; render(); }
+        function hideAddBookmark() { 
+            state.showAddBookmark = false; 
+            state.newBookmark = { name: '', url: '', color: 'bg-purple-500' };
+            render(); 
+        }
+        function updateNewBookmarkName(val) { state.newBookmark.name = val; }
+        function updateNewBookmarkUrl(val) { state.newBookmark.url = val; }
+        function selectColor(color) { state.newBookmark.color = color; render(); }
+        
+        function handleSearch() {
+            const input = document.getElementById('searchInput');
+            if (input && input.value.trim()) {
+                state.history.unshift({
+                    id: Date.now(),
+                    url: input.value,
+                    title: input.value,
+                    time: 'এখনই'
+                });
+                input.value = '';
+                render();
+            }
+        }
+
+        function addBookmark() {
+            if (state.newBookmark.name && state.newBookmark.url) {
+                state.bookmarks.push({
+                    ...state.newBookmark,
+                    id: Date.now(),
+                    icon: '🌐'
+                });
+                hideAddBookmark();
+            }
+        }
+
+        function deleteBookmark(id) {
+            state.bookmarks = state.bookmarks.filter(b => b.id !== id);
+            render();
+        }
+
+        function clearHistory() {
+            state.history = [];
+            render();
+        }
+
+        function render() {
+            const app = document.getElementById('app');
+            app.innerHTML = `
+                <div class="${state.darkMode ? 'bg-gray-900 text-white' : 'bg-gray-50 text-gray-900'} min-h-screen">
+                    <header class="${themes[state.theme]} p-4 sticky top-0 z-50 shadow-lg">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center space-x-2">
+                                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                                    <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                                    <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                                    <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                                </svg>
+                                <h1 class="text-lg font-bold text-white">ব্রাউজার</h1>
+                            </div>
+                            
+                            <div class="flex items-center space-x-2">
+                                <button onclick="toggleDarkMode()" class="p-2 rounded-full bg-white bg-opacity-20">
+                                    ${state.darkMode ? 
+                                        '<svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>' : 
+                                        '<svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>'
+                                    }
+                                </button>
+                                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div class="relative">
+                            <input type="text" id="searchInput" placeholder="সার্চ করুন বা URL লিখুন..." 
+                                class="w-full px-4 py-3 pr-10 rounded-full bg-white bg-opacity-90 text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-white"
+                                onkeypress="if(event.key==='Enter') handleSearch()" />
+                            <button onclick="handleSearch()" class="absolute right-3 top-1/2 transform -translate-y-1/2">
+                                <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </header>
+
+                    <main class="pb-20 px-4 pt-4">${renderContent()}</main>
+
+                    <nav class="fixed bottom-0 left-0 right-0 ${state.darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} border-t shadow-lg">
+                        <div class="flex justify-around items-center py-2">
+                            ${renderNavItem('home', 'হোম', 'M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z')}
+                            ${renderNavItem('bookmarks', 'বুকমার্ক', 'M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z')}
+                            ${renderNavItem('history', 'হিস্ট্রি', 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM12 6v6l4 2')}
+                            ${renderNavItem('downloads', 'ডাউনলোড', 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3')}
+                            ${renderNavItem('settings', 'সেটিংস', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z')}
+                        </div>
+                    </nav>
+
+                    ${state.showAddBookmark ? renderAddBookmarkModal() : ''}
+                </div>
+            `;
+        }
+
+        function renderNavItem(id, label, path) {
+            const isActive = state.activeTab === id;
+            return `
+                <button onclick="setActiveTab('${id}')" class="flex flex-col items-center justify-center py-2 px-3 rounded-lg transition ${isActive ? 'text-purple-500' : state.darkMode ? 'text-gray-400' : 'text-gray-600'}">
+                    <svg class="w-6 h-6 mb-1 ${isActive ? 'scale-110' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${path}"></path>
+                    </svg>
+                    <span class="text-xs">${label}</span>
+                </button>
+            `;
+        }
+
+        function renderContent() {
+            switch(state.activeTab) {
+                case 'home': return renderHome();
+                case 'bookmarks': return renderBookmarks();
+                case 'history': return renderHistory();
+                case 'downloads': return renderDownloads();
+                case 'settings': return renderSettings();
+                default: return renderHome();
+            }
+        }
+
+        function renderHome() {
+            return `
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-bold">দ্রুত অ্যাক্সেস</h2>
+                    <button onclick="showAddBookmark()" class="p-2 rounded-full ${state.darkMode ? 'bg-gray-800' : 'bg-white'} shadow-lg">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                    </button>
+                </div>
+                
+                <div class="grid grid-cols-4 gap-3 mb-6">
+                    ${state.bookmarks.map(site => `
+                        <div class="relative">
+                            <button class="w-full aspect-square ${state.darkMode ? 'bg-gray-800' : 'bg-white'} rounded-2xl shadow-lg flex flex-col items-center justify-center p-2 active:scale-95 transition">
+                                <div class="${site.color} w-12 h-12 rounded-xl flex items-center justify-center mb-1 text-xl">${site.icon}</div>
+                                <p class="text-xs font-medium text-center truncate w-full">${site.name}</p>
+                            </button>
+                            <button onclick="deleteBookmark(${site.id})" class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full flex items-center justify-center">
+                                <svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>
+                                </svg>
+                            </button>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <div class="space-y-3">
+                    <div class="${state.darkMode ? 'bg-gray-800' : 'bg-white'} rounded-xl p-4 shadow-lg">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm ${state.darkMode ? 'text-gray-400' : 'text-gray-500'}">মোট বুকমার্ক</p>
+                                <p class="text-2xl font-bold">${state.bookmarks.length}</p>
+                            </div>
+                            <svg class="w-10 h-10 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="${state.darkMode ? 'bg-gray-800' : 'bg-white'} rounded-xl p-4 shadow-lg">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm ${state.darkMode ? 'text-gray-400' : 'text-gray-500'}">ব্রাউজিং হিস্ট্রি</p>
+                                <p class="text-2xl font-bold">${state.history.length}</p>
+                            </div>
+                            <svg class="w-10 h-10 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderBookmarks() {
+            return `<h2 class="text-xl font-bold mb-4">সব বুকমার্ক</h2><div class="space-y-2">${state.bookmarks.map(b => `
+                <div class="flex items-center justify-between p-3 rounded-xl ${state.darkMode ? 'bg-gray-800' : 'bg-white'} shadow">
+                    <div class="flex items-center space-x-3">
+                        <div class="${b.color} w-12 h-12 rounded-lg flex items-center justify-center text-xl">${b.icon}</div>
+                        <div><h3 class="font-semibold">${b.name}</h3><p class="text-sm ${state.darkMode ? 'text-gray-400' : 'text-gray-500'}">${b.url}</p></div>
+                    </div>
+                    <button onclick="deleteBookmark(${b.id})" class="p-2 rounded-lg bg-red-500 text-white">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                    </button>
+                </div>`).join('')}</div>`;
+        }
+
+        function renderHistory() {
+            return `<div class="flex justify-between items-center mb-4"><h2 class="text-xl font-bold">হিস্ট্রি</h2><button onclick="clearHistory()" class="px-4 py-2 rounded-lg bg-red-500 text-white text-sm">সব মুছুন</button></div><div class="space-y-2">${state.history.length === 0 ? `<p class="text-center py-8 ${state.darkMode ? 'text-gray-400' : 'text-gray-500'}">কোনো হিস্ট্রি নেই</p>` : state.history.map(i => `<div class="p-3 rounded-xl ${state.darkMode ? 'bg-gray-800' : 'bg-white'} shadow"><h3 class="font-semibold">${i.title}</h3><div class="flex justify-between items-center mt-1"><p class="text-sm ${state.darkMode ? 'text-gray-400' : 'text-gray-500'}">${i.url}</p><span class="text-xs ${state.darkMode ? 'text-gray-400' : 'text-gray-500'}">${i.time}</span></div></div>`).join('')}</div>`;
+        }
+
+        function renderDownloads() {
+            return `<h2 class="text-xl font-bold mb-4">ডাউনলোড</h2><div class="space-y-2">${state.downloads.map(d => `<div class="flex items-center space-x-3 p-3 rounded-xl ${state.darkMode ? 'bg-gray-800' : 'bg-white'} shadow"><svg class="w-10 h-10 text-green-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg><div class="flex-1 min-w-0"><h3 class="font-semibold truncate">${d.name}</h3><p class="text-sm ${state.darkMode ? 'text-gray-400' : 'text-gray-500'}">${d.size} • ${d.status}</p></div></div>`).join('')}</div>`;
+        }
+
+        function renderSettings() {
+            return `<h2 class="text-xl font-bold mb-4">সেটিংস</h2><div class="space-y-4"><div class="p-4 rounded-xl ${state.darkMode ? 'bg-gray-800' : 'bg-white'} shadow"><h3 class="font-semibold mb-3">থিম সিলেক্ট করুন</h3><div class="grid grid-cols-2 gap-2">${Object.keys(themes).map(n => `<button onclick="setTheme('${n}')" class="p-3 rounded-lg ${themes[n]} text-white capitalize text-sm ${state.theme === n ? 'ring-2 ring-offset-2 ring-purple-400' : ''}">${n === 'default' ? 'ডিফল্ট' : n}</button>`).join('')}</div></div><div class="p-4 rounded-xl ${state.darkMode ? 'bg-gray-800' : 'bg-white'} shadow"><div class="flex items-center justify-between"><div><h3 class="font-semibold">ডার্ক মোড</h3><p class="text-sm ${state.darkMode ? 'text-gray-400' : 'text-gray-500'}">${state.darkMode ? 'চালু আছে' : 'বন্ধ আছে'}</p></div><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">${state.darkMode ? '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>' : '<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line>'}</svg></div></div><div class="p-4 rounded-xl ${state.darkMode ? 'bg-gray-800' : 'bg-white'} shadow"><div class="flex items-center justify-between"><div><h3 class="font-semibold">প্রাইভেসি সুরক্ষা</h3><p class="text-sm ${state.darkMode ? 'text-gray-400' : 'text-gray-500'}">সিকিউর ব্রাউজিং চালু</p></div><svg class="w-6 h-6 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></div></div></div>`;
+        }
+
+        function renderAddBookmarkModal() {
+            return `<div class="fixed inset-0 bg-black bg-opacity-50 flex items-end z-50" onclick="hideAddBookmark()"><div class="${state.darkMode ? 'bg-gray-800' : 'bg-white'} rounded-t-3xl p-6 w-full" onclick="event.stopPropagation()"><div class="flex justify-between items-center mb-4"><h3 class="text-lg font-bold">নতুন বুকমার্ক যোগ করুন</h3><button onclick="hideAddBookmark()"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button></div><input type="text" placeholder="সাইটের নাম" class="w-full px-4 py-3 rounded-xl mb-3 ${state.darkMode ? 'bg-gray-700 text-white' : 'bg-gray-100'} focus:outline-none focus:ring-2 focus:ring-purple-400" oninput="updateNewBookmarkName(this.value)"/><input type="text" placeholder="URL (যেমন: google.com)" class="w-full px-4 py-3 rounded-xl mb-3 ${state.darkMode ? 'bg-gray-700 text-white' : 'bg-gray-100'} focus:outline-none focus:ring-2 focus:ring-purple-400" oninput="updateNewBookmarkUrl(this.value)"/><div class="mb-4"><p class="mb-2 font-semibold">রঙ সিলেক্ট করুন:</p><div class="grid grid-cols-8 gap-2">${colorOptions.map(o => `<button onclick="selectColor('${o.color}')" class="w-10 h-10 rounded-lg ${o.color} flex items-center justify-center text-lg ${state.newBookmark.color === o.color ? 'ring-2 ring-offset-2 ring-purple-400' : ''}">${o.icon}</button>`).join('')}</div></div><div class="flex space-x-3"><button onclick="addBookmark()" class="flex-1 px-4 py-3 rounded-xl bg-gradient-to-r from-blue-500 to-purple-600 text-white font-semibold">যোগ করুন</button><button onclick="hideAddBookmark()" class="flex-1 px-4 py-3 rounded-xl ${state.darkMode ? 'bg-gray-700' : 'bg-gray-200'} font-semibold">বাতিল</button></div></div></div>`;
+        }
+
+        render();
+    </script>
+</body>
+</html>
